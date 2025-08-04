@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Product Cart Landing Page</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 15px; }
+  header { border-bottom: 1px solid #ccc; padding-bottom: 15px; margin-bottom: 30px; }
+  nav a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+  nav a:hover { text-decoration: underline; }
+  h1 { margin-bottom: 20px; }
+  .products { display: flex; flex-wrap: wrap; gap: 20px; }
+  .product { border: 1px solid #ddd; padding: 15px; width: 220px; }
+  .product h2 { margin-top: 0; }
+  .price { font-weight: bold; margin: 10px 0; }
+  button { background: #28a745; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 3px; }
+  button:hover { background: #218838; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  #cartCount { font-weight: bold; color: #28a745; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="account.html">Account</a>
+    <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<h1>Welcome to Our Shop</h1>
+
+<div class="products">
+  <div class="product" data-id="101" data-name="Wireless Headphones" data-price="59.99">
+    <h2>Wireless Headphones</h2>
+    <p>High quality audio with noise cancellation.</p>
+    <p class="price">$59.99</p>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+
+  <div class="product" data-id="102" data-name="Smart Watch" data-price="120.00">
+    <h2>Smart Watch</h2>
+    <p>Stay connected on the go.</p>
+    <p class="price">$120.00</p>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+
+  <div class="product" data-id="103" data-name="Bluetooth Speaker" data-price="45.00">
+    <h2>Bluetooth Speaker</h2>
+    <p>Portable speaker with rich sound.</p>
+    <p class="price">$45.00</p>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+
+  <div class="product" data-id="104" data-name="Fitness Tracker" data-price="89.95">
+    <h2>Fitness Tracker</h2>
+    <p>Track your health and workouts.</p>
+    <p class="price">$89.95</p>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+</div>
+
+<script>
+  // Update cart count for logged in user
+  function updateCartCount() {
+    const userEmail = localStorage.getItem('loggedInUserEmail');
+    if (!userEmail) {
+      document.getElementById('cartCount').textContent = 0;
+      return;
+    }
+    const cartKey = 'cart_' + userEmail;
+    const cart = JSON.parse(localStorage.getItem(cartKey)) || {};
+    let count = 0;
+    for (const key in cart) {
+      count += cart[key].quantity;
+    }
+    document.getElementById('cartCount').textContent = count;
+  }
+
+  // Add to cart with login check
+  document.querySelectorAll('.add-to-cart').forEach(button => {
+    button.addEventListener('click', () => {
+      const userEmail = localStorage.getItem('loggedInUserEmail');
+      if (!userEmail) {
+        alert('You must login before adding products to your cart.');
+        window.location.href = 'login.html';
+        return;
+      }
+      const productDiv = button.parentElement;
+      const id = productDiv.getAttribute('data-id');
+      const name = productDiv.getAttribute('data-name');
+      const price = parseFloat(productDiv.getAttribute('data-price'));
+
+      const cartKey = 'cart_' + userEmail;
+      let cart = JSON.parse(localStorage.getItem(cartKey)) || {};
+      if (cart[id]) {
+        cart[id].quantity += 1;
+      } else {
+        cart[id] = { id, name, price, quantity: 1 };
+      }
+      localStorage.setItem(cartKey, JSON.stringify(cart));
+      updateCartCount();
+      alert(`Added "${name}" to your cart.`);
+    });
+  });
+
+  // On page load
+  updateCartCount();
+</script>
+
+</body>
+</html>
